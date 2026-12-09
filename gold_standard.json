@@ -3,7 +3,6 @@
     "title": "Gold Standard Vocabulary Annotation File",
     "version": "2.0",
     "description": "Reference inventory.",
-    "annotation_unit": "One dataset, collection and attribute path. Only base_fields and evolution_fields are included in the primary evaluation.",
     "ontologies_referenced": [
       "http://schema.org/",
       "http://xmlns.com/foaf/0.1/"
