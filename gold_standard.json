@@ -1,131 +1,2695 @@
 {
   "_metadata": {
     "title": "Gold Standard Vocabulary Annotation File",
-    "description": "Manually curated reference mappings for semantic vocabulary alignment evaluation. Each entry maps a document attribute field — exactly as it appears in the FakeDataGenerator output — to its expected ontology URI and XSD datatype, or marks it as unmappable (null). Used by SchemaExtractionEvaluator and OntologyLinkingEvaluator to compute Precision, Recall, F1-score and Accuracy.",
-    "source_file": "JSONLD.ipynb",
-    "source_classes": [
-      "GroundTruthGenerator.schema_org_mappings",
-      "GROUND_TRUTH",
-      "GROUND_TRUTH_EVOLUTION"
-    ],
+    "version": "2.0",
+    "description": "Reference inventory.",
+    "annotation_unit": "One dataset, collection and attribute path. Only base_fields and evolution_fields are included in the primary evaluation.",
     "ontologies_referenced": [
       "http://schema.org/",
       "http://xmlns.com/foaf/0.1/"
     ],
-    "evaluation_protocol": "Field-level URI comparison: predicted_uri == expected_uri → TP; predicted_uri != expected_uri and predicted_uri is not null → FP; predicted_uri is null and expected_uri is not null → FN; both null → TN. Metrics: Precision, Recall, F1-score, Accuracy.",
-    "categories": {
-      "positive":  "Field with a confirmed ontology mapping — SBERT reliably maps it above the 0.75 similarity threshold",
-      "medium":    "Field with an ambiguous or abbreviated label — SBERT may occasionally miss it",
-      "negative":  "Opaque internal token with no ontology equivalent — correctly left unmapped"
+    "evaluation_protocol": {
+      "task": "Binary mapping acceptance (mappable versus unmappable), as defined in the revised manuscript.",
+      "positive_reference": "expected_uri is not null",
+      "negative_reference": "expected_uri is null",
+      "positive_prediction": "A reference ontology candidate is accepted at or above the selected similarity threshold. Local namespace fallback is negative.",
+      "TP": "Positive reference and positive prediction",
+      "FP": "Negative reference and positive prediction",
+      "FN": "Positive reference and negative prediction",
+      "TN": "Negative reference and negative prediction",
+      "limitation": "Acceptance metrics do not measure exact URI correctness; evaluate exact URI matches separately if required. Datatype annotations are not included in the binary metrics."
     },
+    "annotation_null_policy": "UNMAPPED is an explicit annotator decision; null annotator label means no recorded annotation. Null expected_uri is an unmapped reference label, not evidence of an independent annotation.",
+    "datatype_policy": "Datatype values are retained from source records except non-datatype markers xsd:complexType and xsd:list, which are preserved separately as source_expected_type and represented by null expected_type. Datatype correctness is not independently verified.",
     "xsd_prefix": "http://www.w3.org/2001/XMLSchema#",
-    "version": "1.0",
-    "last_updated": "2024-09-01"
+    "primary_inventory": {
+      "by_dataset": {
+        "ecommerce": {
+          "attributes": 52,
+          "positives": 36,
+          "negatives": 16
+        },
+        "iot_telemetry": {
+          "attributes": 48,
+          "positives": 17,
+          "negatives": 31
+        },
+        "scientific_publications": {
+          "attributes": 64,
+          "positives": 39,
+          "negatives": 25
+        }
+      },
+      "total": {
+        "attributes": 164,
+        "positives": 92,
+        "negatives": 72
+      },
+      "auxiliary_negative_cases": 6,
+      "auxiliary_field_variations": 9
+    },
+    "inter_annotator_agreement": {
+      "reported_scope": "E-Commerce only",
+      "n": 52,
+      "agreements": 48,
+      "disagreements": 4,
+      "observed_agreement": 0.9230769230769231,
+      "expected_agreement": 0.11353550295857988,
+      "cohen_kappa_exact_uri": 0.9132248644138508
+    }
   },
-
   "collections": {
-
     "users": {
       "base_fields": [
-        {"field": "user_id",           "expected_uri": "http://schema.org/identifier",        "expected_type": "xsd:string", "category": "positive", "note": "Maps to schema.org/identifier via user_id term in ontology index"},
-        {"field": "first_name",        "expected_uri": "http://xmlns.com/foaf/0.1/firstName", "expected_type": "xsd:string", "category": "positive", "note": "FOAF firstName — confirmed in schema_org_mappings"},
-        {"field": "last_name",         "expected_uri": "http://xmlns.com/foaf/0.1/lastName",  "expected_type": "xsd:string", "category": "positive", "note": "FOAF lastName — confirmed in schema_org_mappings"},
-        {"field": "email",             "expected_uri": "http://schema.org/email",             "expected_type": "xsd:string", "category": "positive", "note": "Canonical Schema.org term"},
-        {"field": "phone",             "expected_uri": "http://xmlns.com/foaf/0.1/phone",     "expected_type": "xsd:string", "category": "positive", "note": "FOAF phone — confirmed in schema_org_mappings"},
-        {"field": "birth_date",        "expected_uri": "http://schema.org/birthDate",         "expected_type": "xsd:date",   "category": "positive", "note": "Confirmed in schema_org_mappings"},
-        {"field": "address",           "expected_uri": "http://schema.org/address",           "expected_type": "xsd:string", "category": "positive", "note": "Confirmed in schema_org_mappings"},
-        {"field": "address.street",    "expected_uri": "http://schema.org/streetAddress",     "expected_type": "xsd:string", "category": "positive", "note": "Confirmed in schema_org_mappings"},
-        {"field": "address.city",      "expected_uri": "http://schema.org/addressLocality",   "expected_type": "xsd:string", "category": "positive", "note": "Confirmed in schema_org_mappings"},
-        {"field": "address.state",     "expected_uri": "http://schema.org/addressRegion",     "expected_type": "xsd:string", "category": "positive", "note": "Confirmed in schema_org_mappings"},
-        {"field": "address.zip",       "expected_uri": "http://schema.org/postalCode",        "expected_type": "xsd:string", "category": "positive", "note": "Confirmed in schema_org_mappings"},
-        {"field": "address.country",   "expected_uri": "http://schema.org/addressCountry",    "expected_type": "xsd:string", "category": "positive", "note": "Confirmed in schema_org_mappings"},
-        {"field": "created_at",        "expected_uri": null,                                  "expected_type": null,         "category": "medium",   "note": "Timestamp field; no direct match in ontology index — falls to local namespace"}
+        {
+          "field": "user_id",
+          "expected_uri": "http://schema.org/identifier",
+          "expected_type": "xsd:string",
+          "legacy_note": "Maps to schema.org/identifier via user_id term in ontology index",
+          "legacy_category": "positive",
+          "annotator_1_uri": "http://schema.org/identifier",
+          "annotator_2_uri": "http://schema.org/identifier",
+          "annotation_status": "agree",
+          "category": "positive"
+        },
+        {
+          "field": "first_name",
+          "expected_uri": "http://xmlns.com/foaf/0.1/firstName",
+          "expected_type": "xsd:string",
+          "legacy_note": "FOAF firstName — confirmed in schema_org_mappings",
+          "legacy_category": "positive",
+          "annotator_1_uri": "http://xmlns.com/foaf/0.1/firstName",
+          "annotator_2_uri": "http://xmlns.com/foaf/0.1/firstName",
+          "annotation_status": "agree",          
+          "category": "positive"
+        },
+        {
+          "field": "last_name",
+          "expected_uri": "http://xmlns.com/foaf/0.1/lastName",
+          "expected_type": "xsd:string",
+          "legacy_note": "FOAF lastName — confirmed in schema_org_mappings",
+          "legacy_category": "positive",
+          "annotator_1_uri": "http://xmlns.com/foaf/0.1/lastName",
+          "annotator_2_uri": "http://xmlns.com/foaf/0.1/lastName",
+          "annotation_status": "agree",
+          
+          "category": "positive"
+        },
+        {
+          "field": "email",
+          "expected_uri": "http://schema.org/email",
+          "expected_type": "xsd:string",
+          "legacy_note": "Canonical Schema.org term",
+          "legacy_category": "positive",
+          "annotator_1_uri": "http://schema.org/email",
+          "annotator_2_uri": "http://schema.org/email",
+          "annotation_status": "agree",
+          "category": "positive"
+        },
+        {
+          "field": "phone",
+          "expected_uri": "http://xmlns.com/foaf/0.1/phone",
+          "expected_type": "xsd:string",
+          "legacy_note": "FOAF phone — confirmed in schema_org_mappings",
+          "legacy_category": "positive",
+          "annotator_1_uri": "http://xmlns.com/foaf/0.1/phone",
+          "annotator_2_uri": "http://xmlns.com/foaf/0.1/phone",
+          "annotation_status": "agree",
+          "category": "positive"
+        },
+        {
+          "field": "birth_date",
+          "expected_uri": "http://schema.org/birthDate",
+          "expected_type": "xsd:date",
+          "legacy_note": "Confirmed in schema_org_mappings",
+          "legacy_category": "positive",
+          "annotator_1_uri": "http://schema.org/birthDate",
+          "annotator_2_uri": "http://schema.org/birthDate",
+          "annotation_status": "agree",
+          "category": "positive"
+        },
+        {
+          "field": "address",
+          "expected_uri": "http://schema.org/address",
+          "expected_type": null,
+          "legacy_note": "Confirmed in schema_org_mappings",
+          "legacy_category": "positive",
+          "legacy_expected_type": "xsd:string",
+          "annotator_1_uri": "http://schema.org/address",
+          "annotator_2_uri": "http://schema.org/address",
+          "annotation_status": "agree",
+          "category": "positive",
+          "source_expected_type": "xsd:complexType"
+        },
+        {
+          "field": "address.street",
+          "expected_uri": "http://schema.org/streetAddress",
+          "expected_type": "xsd:string",
+          "legacy_note": "Confirmed in schema_org_mappings",
+          "legacy_category": "positive",
+          "annotator_1_uri": "http://schema.org/streetAddress",
+          "annotator_2_uri": "http://schema.org/streetAddress",
+          "annotation_status": "agree",
+          "category": "positive"
+        },
+        {
+          "field": "address.city",
+          "expected_uri": "http://schema.org/addressLocality",
+          "expected_type": "xsd:string",
+          "legacy_note": "Confirmed in schema_org_mappings",
+          "legacy_category": "positive",
+          "annotator_1_uri": "http://schema.org/addressLocality",
+          "annotator_2_uri": "http://schema.org/addressLocality",
+          "annotation_status": "agree",
+          "category": "positive"
+        },
+        {
+          "field": "address.state",
+          "expected_uri": "http://schema.org/addressRegion",
+          "expected_type": "xsd:string",
+          "legacy_note": "Confirmed in schema_org_mappings",
+          "legacy_category": "positive",
+          "annotator_1_uri": "http://schema.org/addressRegion",
+          "annotator_2_uri": "http://schema.org/addressRegion",
+          "annotation_status": "agree",
+          "category": "positive"
+        },
+        {
+          "field": "address.zip",
+          "expected_uri": "http://schema.org/postalCode",
+          "expected_type": "xsd:string",
+          "legacy_note": "Confirmed in schema_org_mappings",
+          "legacy_category": "positive",
+          "annotator_1_uri": "http://schema.org/postalCode",
+          "annotator_2_uri": "http://schema.org/postalCode",
+          "annotation_status": "agree",
+          "category": "positive"
+        },
+        {
+          "field": "address.country",
+          "expected_uri": "http://schema.org/addressCountry",
+          "expected_type": "xsd:string",
+          "legacy_note": "Confirmed in schema_org_mappings",
+          "legacy_category": "positive",
+          "annotator_1_uri": "http://schema.org/addressCountry",
+          "annotator_2_uri": "http://schema.org/addressCountry",
+          "annotation_status": "agree",
+          "category": "positive"
+        },
+        {
+          "field": "created_at",
+          "expected_uri": null,
+          "expected_type": "xsd:dateTime",
+          "legacy_note": "Timestamp field; no direct match in ontology index — falls to local namespace",
+          "legacy_category": "medium",
+          "legacy_expected_type": null,
+          "annotator_1_uri": "UNMAPPED",
+          "annotator_2_uri": "http://schema.org/dateCreated",
+          "annotation_status": "disagree_reference_retains_annotator_1",
+          "category": "negative"
+        }
       ],
       "evolution_fields": [
-        {"field": "preferences.theme",          "expected_uri": null, "expected_type": null, "category": "evolution", "note": "Application-specific UI preference; no ontology equivalent"},
-        {"field": "preferences.notifications",  "expected_uri": null, "expected_type": null, "category": "evolution", "note": "Application-specific boolean flag; no ontology equivalent"},
-        {"field": "preferences.language",       "expected_uri": null, "expected_type": null, "category": "evolution", "note": "Language preference code; no ontology equivalent in index"},
-        {"field": "subscription_tier",          "expected_uri": null, "expected_type": null, "category": "negative",  "note": "Internal pricing tier; no ontology equivalent"},
-        {"field": "last_login",                 "expected_uri": null, "expected_type": null, "category": "evolution", "note": "Session timestamp; no ontology equivalent"}
-      ]
+        {
+          "field": "preferences.theme",
+          "expected_uri": null,
+          "expected_type": null,
+          "legacy_note": "Application-specific UI preference; no ontology equivalent",
+          "legacy_category": "evolution",
+          "annotator_1_uri": "UNMAPPED",
+          "annotator_2_uri": "UNMAPPED",
+          "annotation_status": "agree",
+          "category": "negative"
+        },
+        {
+          "field": "preferences.notifications",
+          "expected_uri": null,
+          "expected_type": null,
+          "legacy_note": "Application-specific boolean flag; no ontology equivalent",
+          "legacy_category": "evolution",
+          "annotator_1_uri": "UNMAPPED",
+          "annotator_2_uri": "UNMAPPED",
+          "annotation_status": "agree",
+          "category": "negative"
+        },
+        {
+          "field": "preferences.language",
+          "expected_uri": null,
+          "expected_type": null,
+          "legacy_note": "Language preference code; no ontology equivalent in index",
+          "legacy_category": "evolution",
+          "annotator_1_uri": "UNMAPPED",
+          "annotator_2_uri": "UNMAPPED",
+          "annotation_status": "agree",
+          "category": "negative"
+        },
+        {
+          "field": "subscription_tier",
+          "expected_uri": null,
+          "expected_type": null,
+          "legacy_note": "Internal pricing tier; no ontology equivalent",
+          "legacy_category": "negative",
+          "annotator_1_uri": "UNMAPPED",
+          "annotator_2_uri": "UNMAPPED",
+          "annotation_status": "agree",
+          "category": "negative"
+        },
+        {
+          "field": "last_login",
+          "expected_uri": null,
+          "expected_type": null,
+          "legacy_note": "Session timestamp; no ontology equivalent",
+          "legacy_category": "evolution",
+          "annotator_1_uri": "UNMAPPED",
+          "annotator_2_uri": "UNMAPPED",
+          "annotation_status": "agree",
+          "category": "negative"
+        }
+      ],
+      "dataset": "ecommerce"
     },
-
     "products": {
       "description": "Product catalogue documents generated by FakeDataGenerator.generate_product().",
       "base_fields": [
-        {"field": "product_id",     "expected_uri": "http://schema.org/productID",   "expected_type": "xsd:string",  "category": "positive", "note": "Confirmed in schema_org_mappings"},
-        {"field": "name",           "expected_uri": "http://schema.org/name",         "expected_type": "xsd:string",  "category": "positive", "note": "Canonical Schema.org term"},
-        {"field": "description",    "expected_uri": "http://schema.org/description", "expected_type": "xsd:string",  "category": "positive", "note": "Canonical Schema.org term"},
-        {"field": "price",          "expected_uri": "http://schema.org/price",        "expected_type": "xsd:decimal", "category": "positive", "note": "Canonical Schema.org term"},
-        {"field": "category",       "expected_uri": "http://schema.org/category",     "expected_type": "xsd:string",  "category": "positive", "note": "Canonical Schema.org term"},
-        {"field": "brand",          "expected_uri": "http://schema.org/brand",        "expected_type": "xsd:string",  "category": "positive", "note": "Canonical Schema.org term"},
-        {"field": "in_stock",       "expected_uri": "http://schema.org/category",     "expected_type": "xsd:string",  "category": "medium",   "note": "Mapped to schema.org/category in original schema_org_mappings"},
-        {"field": "specs.weight",   "expected_uri": "http://schema.org/category",     "expected_type": "xsd:string",  "category": "medium",   "note": "Mapped to schema.org/category in original schema_org_mappings"},
-        {"field": "specs.color",    "expected_uri": "http://schema.org/category",     "expected_type": "xsd:string",  "category": "medium",   "note": "Mapped to schema.org/category in original schema_org_mappings"},
-        {"field": "specs.material", "expected_uri": "http://schema.org/category",     "expected_type": "xsd:string",  "category": "medium",   "note": "Mapped to schema.org/category in original schema_org_mappings"},
-        {"field": "launch_date",    "expected_uri": null,                             "expected_type": null,          "category": "medium",   "note": "Date field; no direct match in ontology index"}
+        {
+          "field": "product_id",
+          "expected_uri": "http://schema.org/productID",
+          "expected_type": "xsd:string",
+          "legacy_note": "Confirmed in schema_org_mappings",
+          "legacy_category": "positive",
+          "annotator_1_uri": "http://schema.org/productID",
+          "annotator_2_uri": "http://schema.org/productID",
+          "annotation_status": "agree",
+          "category": "positive"
+        },
+        {
+          "field": "name",
+          "expected_uri": "http://schema.org/name",
+          "expected_type": "xsd:string",
+          "legacy_note": "Canonical Schema.org term",
+          "legacy_category": "positive",
+          "annotator_1_uri": "http://schema.org/name",
+          "annotator_2_uri": "http://schema.org/name",
+          "annotation_status": "agree",
+          "category": "positive"
+        },
+        {
+          "field": "description",
+          "expected_uri": "http://schema.org/description",
+          "expected_type": "xsd:string",
+          "legacy_note": "Canonical Schema.org term",
+          "legacy_category": "positive",
+          "annotator_1_uri": "http://schema.org/description",
+          "annotator_2_uri": "http://schema.org/description",
+          "annotation_status": "agree",
+          "category": "positive"
+        },
+        {
+          "field": "price",
+          "expected_uri": "http://schema.org/price",
+          "expected_type": "xsd:decimal",
+          "legacy_note": "Canonical Schema.org term",
+          "legacy_category": "positive",
+          "annotator_1_uri": "http://schema.org/price",
+          "annotator_2_uri": "http://schema.org/price",
+          "annotation_status": "agree",
+          "category": "positive"
+        },
+        {
+          "field": "category",
+          "expected_uri": "http://schema.org/category",
+          "expected_type": "xsd:string",
+          "legacy_note": "Canonical Schema.org term",
+          "legacy_category": "positive",
+          "annotator_1_uri": "http://schema.org/category",
+          "annotator_2_uri": "http://schema.org/category",
+          "annotation_status": "agree",
+          "category": "positive"
+        },
+        {
+          "field": "brand",
+          "expected_uri": "http://schema.org/brand",
+          "expected_type": "xsd:string",
+          "legacy_note": "Canonical Schema.org term",
+          "legacy_category": "positive",
+          "annotator_1_uri": "http://schema.org/brand",
+          "annotator_2_uri": "http://schema.org/brand",
+          "annotation_status": "agree",
+          "category": "positive"
+        },
+        {
+          "field": "in_stock",
+          "expected_uri": "http://schema.org/availability",
+          "expected_type": "xsd:boolean",
+          "legacy_expected_uri": "http://schema.org/category",
+          "legacy_note": "Mapped to schema.org/category in original schema_org_mappings",
+          "legacy_category": "medium",
+          "legacy_expected_type": "xsd:string",
+          "annotator_1_uri": "http://schema.org/availability",
+          "annotator_2_uri": "UNMAPPED",
+          "annotation_status": "disagree_reference_retains_annotator_1",
+          "category": "positive"
+        },
+        {
+          "field": "specs.weight",
+          "expected_uri": "http://schema.org/weight",
+          "expected_type": "xsd:string",
+          "legacy_expected_uri": "http://schema.org/category",
+          "legacy_note": "Mapped to schema.org/category in original schema_org_mappings",
+          "legacy_category": "medium",
+          "annotator_1_uri": "http://schema.org/weight",
+          "annotator_2_uri": "http://schema.org/weight",
+          "annotation_status": "agree",
+          "category": "positive"
+        },
+        {
+          "field": "specs.color",
+          "expected_uri": "http://schema.org/color",
+          "expected_type": "xsd:string",
+          "legacy_expected_uri": "http://schema.org/category",
+          "legacy_note": "Mapped to schema.org/category in original schema_org_mappings",
+          "legacy_category": "medium",
+          "annotator_1_uri": "http://schema.org/color",
+          "annotator_2_uri": "http://schema.org/color",
+          "annotation_status": "agree",
+          "category": "positive"
+        },
+        {
+          "field": "specs.material",
+          "expected_uri": "http://schema.org/material",
+          "expected_type": "xsd:string",
+          "legacy_expected_uri": "http://schema.org/category",
+          "legacy_note": "Mapped to schema.org/category in original schema_org_mappings",
+          "legacy_category": "medium",
+          "annotator_1_uri": "http://schema.org/material",
+          "annotator_2_uri": "http://schema.org/material",
+          "annotation_status": "agree",
+          "category": "positive"
+        },
+        {
+          "field": "launch_date",
+          "expected_uri": "http://schema.org/releaseDate",
+          "expected_type": "xsd:date",
+          "legacy_expected_uri": null,
+          "legacy_note": "Date field; no direct match in ontology index",
+          "legacy_category": "medium",
+          "legacy_expected_type": null,
+          "annotator_1_uri": "http://schema.org/releaseDate",
+          "annotator_2_uri": "http://schema.org/releaseDate",
+          "annotation_status": "agree",
+          "category": "positive"
+        }
       ],
       "evolution_fields": [
-        {"field": "ratings.average",   "expected_uri": null, "expected_type": null, "category": "evolution", "note": "Aggregated metric; no ontology equivalent"},
-        {"field": "ratings.count",     "expected_uri": null, "expected_type": null, "category": "evolution", "note": "Count metric; no ontology equivalent"},
-        {"field": "tags",              "expected_uri": null, "expected_type": null, "category": "evolution", "note": "Free-form tag array; no ontology equivalent"},
-        {"field": "dimensions.width",  "expected_uri": null, "expected_type": null, "category": "evolution", "note": "Physical dimension; no ontology equivalent in index"},
-        {"field": "dimensions.height", "expected_uri": null, "expected_type": null, "category": "evolution", "note": "Physical dimension; no ontology equivalent in index"},
-        {"field": "dimensions.depth",  "expected_uri": null, "expected_type": null, "category": "evolution", "note": "Physical dimension; no ontology equivalent in index"}
-      ]
+        {
+          "field": "ratings.average",
+          "expected_uri": null,
+          "expected_type": "xsd:decimal",
+          "legacy_note": "Aggregated metric; no ontology equivalent",
+          "legacy_category": "evolution",
+          "legacy_expected_type": null,
+          "annotator_1_uri": "UNMAPPED",
+          "annotator_2_uri": "UNMAPPED",
+          "annotation_status": "agree",
+          "category": "negative"
+        },
+        {
+          "field": "ratings.count",
+          "expected_uri": null,
+          "expected_type": "xsd:integer",
+          "legacy_note": "Count metric; no ontology equivalent",
+          "legacy_category": "evolution",
+          "legacy_expected_type": null,
+          "annotator_1_uri": "UNMAPPED",
+          "annotator_2_uri": "UNMAPPED",
+          "annotation_status": "agree",
+          "category": "negative"
+        },
+        {
+          "field": "tags",
+          "expected_uri": null,
+          "expected_type": null,
+          "legacy_note": "Free-form tag array; no ontology equivalent",
+          "legacy_category": "evolution",
+          "legacy_expected_type": null,
+          "annotator_1_uri": "UNMAPPED",
+          "annotator_2_uri": "UNMAPPED",
+          "annotation_status": "agree",
+          "category": "negative",
+          "source_expected_type": "xsd:list"
+        },
+        {
+          "field": "dimensions.width",
+          "expected_uri": null,
+          "expected_type": "xsd:decimal",
+          "legacy_note": "Physical dimension; no ontology equivalent in index",
+          "legacy_category": "evolution",
+          "legacy_expected_type": null,
+          "annotator_1_uri": "UNMAPPED",
+          "annotator_2_uri": "UNMAPPED",
+          "annotation_status": "agree",
+          "category": "negative"
+        },
+        {
+          "field": "dimensions.height",
+          "expected_uri": null,
+          "expected_type": "xsd:decimal",
+          "legacy_note": "Physical dimension; no ontology equivalent in index",
+          "legacy_category": "evolution",
+          "legacy_expected_type": null,
+          "annotator_1_uri": "UNMAPPED",
+          "annotator_2_uri": "UNMAPPED",
+          "annotation_status": "agree",
+          "category": "negative"
+        },
+        {
+          "field": "dimensions.depth",
+          "expected_uri": null,
+          "expected_type": "xsd:decimal",
+          "legacy_note": "Physical dimension; no ontology equivalent in index",
+          "legacy_category": "evolution",
+          "legacy_expected_type": null,
+          "annotator_1_uri": "UNMAPPED",
+          "annotator_2_uri": "UNMAPPED",
+          "annotation_status": "agree",
+          "category": "negative"
+        }
+      ],
+      "dataset": "ecommerce"
     },
-
     "orders": {
       "description": "Order transaction documents generated by FakeDataGenerator.generate_order().",
       "base_fields": [
-        {"field": "order_id",                  "expected_uri": "http://schema.org/orderNumber",    "expected_type": "xsd:string",   "category": "positive", "note": "Confirmed in schema_org_mappings"},
-        {"field": "user_id",                   "expected_uri": "http://schema.org/identifier",     "expected_type": "xsd:string",   "category": "positive", "note": "Foreign key; maps to schema.org/identifier"},
-        {"field": "order_date",                "expected_uri": "http://schema.org/orderDate",      "expected_type": "xsd:dateTime", "category": "positive", "note": "Confirmed in schema_org_mappings"},
-        {"field": "items",                     "expected_uri": null,                               "expected_type": null,           "category": "medium",   "note": "Array of order items; no direct ontology mapping in index"},
-        {"field": "total",                     "expected_uri": "http://schema.org/totalPrice",     "expected_type": "xsd:decimal",  "category": "positive", "note": "Confirmed in schema_org_mappings"},
-        {"field": "status",                    "expected_uri": "http://schema.org/orderStatus",    "expected_type": "xsd:string",   "category": "positive", "note": "Confirmed in schema_org_mappings"},
-        {"field": "payment.method",            "expected_uri": "http://schema.org/paymentMethod",  "expected_type": "xsd:string",   "category": "positive", "note": "Maps to paymentMethod ontology term"},
-        {"field": "payment.transaction_id",    "expected_uri": "http://schema.org/identifier",     "expected_type": "xsd:string",   "category": "medium",   "note": "Transaction identifier; maps to schema.org/identifier"},
-        {"field": "payment.status",            "expected_uri": "http://schema.org/orderStatus",    "expected_type": "xsd:string",   "category": "medium",   "note": "Payment status; maps via status term"},
-        {"field": "shipping_address.street",   "expected_uri": "http://schema.org/streetAddress",  "expected_type": "xsd:string",   "category": "positive", "note": "Confirmed in schema_org_mappings as address.street"},
-        {"field": "shipping_address.city",     "expected_uri": "http://schema.org/addressLocality","expected_type": "xsd:string",   "category": "positive", "note": "Confirmed in schema_org_mappings as address.city"},
-        {"field": "shipping_address.state",    "expected_uri": "http://schema.org/addressRegion",  "expected_type": "xsd:string",   "category": "positive", "note": "Confirmed in schema_org_mappings as address.state"},
-        {"field": "shipping_address.zip",      "expected_uri": "http://schema.org/postalCode",     "expected_type": "xsd:string",   "category": "positive", "note": "Confirmed in schema_org_mappings as address.zip"},
-        {"field": "shipping_address.country",  "expected_uri": "http://schema.org/addressCountry", "expected_type": "xsd:string",   "category": "positive", "note": "Confirmed in schema_org_mappings as address.country"}
+        {
+          "field": "order_id",
+          "expected_uri": "http://schema.org/orderNumber",
+          "expected_type": "xsd:string",
+          "legacy_note": "Confirmed in schema_org_mappings",
+          "legacy_category": "positive",
+          "annotator_1_uri": "http://schema.org/orderNumber",
+          "annotator_2_uri": "http://schema.org/orderNumber",
+          "annotation_status": "agree",
+          "category": "positive"
+        },
+        {
+          "field": "user_id",
+          "expected_uri": "http://schema.org/identifier",
+          "expected_type": "xsd:string",
+          "legacy_note": "Foreign key; maps to schema.org/identifier",
+          "legacy_category": "positive",
+          "annotator_1_uri": "http://schema.org/identifier",
+          "annotator_2_uri": "http://schema.org/identifier",
+          "annotation_status": "agree",
+          "category": "positive"
+        },
+        {
+          "field": "order_date",
+          "expected_uri": "http://schema.org/orderDate",
+          "expected_type": "xsd:dateTime",
+          "legacy_note": "Confirmed in schema_org_mappings",
+          "legacy_category": "positive",
+          "annotator_1_uri": "http://schema.org/orderDate",
+          "annotator_2_uri": "http://schema.org/orderDate",
+          "annotation_status": "agree",
+          "category": "positive"
+        },
+        {
+          "field": "items",
+          "expected_uri": "http://schema.org/orderedItem",
+          "expected_type": null,
+          "legacy_expected_uri": null,
+          "legacy_note": "Array of order items; no direct ontology mapping in index",
+          "legacy_category": "medium",
+          "annotator_1_uri": "http://schema.org/orderedItem",
+          "annotator_2_uri": "UNMAPPED",
+          "annotation_status": "disagree_reference_retains_annotator_1",
+          "category": "positive"
+        },
+        {
+          "field": "total",
+          "expected_uri": "http://schema.org/totalPrice",
+          "expected_type": "xsd:decimal",
+          "legacy_note": "Confirmed in schema_org_mappings",
+          "legacy_category": "positive",
+          "annotator_1_uri": "http://schema.org/totalPrice",
+          "annotator_2_uri": "http://schema.org/totalPrice",
+          "annotation_status": "agree",
+          "category": "positive"
+        },
+        {
+          "field": "status",
+          "expected_uri": "http://schema.org/orderStatus",
+          "expected_type": "xsd:string",
+          "legacy_note": "Confirmed in schema_org_mappings",
+          "legacy_category": "positive",
+          "annotator_1_uri": "http://schema.org/orderStatus",
+          "annotator_2_uri": "http://schema.org/orderStatus",
+          "annotation_status": "agree",
+          "category": "positive"
+        },
+        {
+          "field": "payment.method",
+          "expected_uri": "http://schema.org/paymentMethod",
+          "expected_type": "xsd:string",
+          "legacy_note": "Maps to paymentMethod ontology term",
+          "legacy_category": "positive",
+          "annotator_1_uri": "http://schema.org/paymentMethod",
+          "annotator_2_uri": "http://schema.org/paymentMethod",
+          "annotation_status": "agree",
+          "category": "positive"
+        },
+        {
+          "field": "payment.transaction_id",
+          "expected_uri": "http://schema.org/identifier",
+          "expected_type": "xsd:string",
+          "legacy_note": "Transaction identifier; maps to schema.org/identifier",
+          "legacy_category": "medium",
+          "annotator_1_uri": "http://schema.org/identifier",
+          "annotator_2_uri": "http://schema.org/identifier",
+          "annotation_status": "agree",
+          "category": "positive"
+        },
+        {
+          "field": "payment.status",
+          "expected_uri": null,
+          "expected_type": "xsd:string",
+          "legacy_expected_uri": "http://schema.org/orderStatus",
+          "legacy_note": "Payment status; maps via status term",
+          "legacy_category": "medium",
+          "annotator_1_uri": "UNMAPPED",
+          "annotator_2_uri": "http://schema.org/orderStatus",
+          "annotation_status": "disagree_reference_retains_annotator_1",
+          "category": "negative"
+        },
+        {
+          "field": "shipping_address.street",
+          "expected_uri": "http://schema.org/streetAddress",
+          "expected_type": "xsd:string",
+          "legacy_note": "Confirmed in schema_org_mappings as address.street",
+          "legacy_category": "positive",
+          "annotator_1_uri": "http://schema.org/streetAddress",
+          "annotator_2_uri": "http://schema.org/streetAddress",
+          "annotation_status": "agree",
+          "category": "positive"
+        },
+        {
+          "field": "shipping_address.city",
+          "expected_uri": "http://schema.org/addressLocality",
+          "expected_type": "xsd:string",
+          "legacy_note": "Confirmed in schema_org_mappings as address.city",
+          "legacy_category": "positive",
+          "annotator_1_uri": "http://schema.org/addressLocality",
+          "annotator_2_uri": "http://schema.org/addressLocality",
+          "annotation_status": "agree",
+          "category": "positive"
+        },
+        {
+          "field": "shipping_address.state",
+          "expected_uri": "http://schema.org/addressRegion",
+          "expected_type": "xsd:string",
+          "legacy_note": "Confirmed in schema_org_mappings as address.state",
+          "legacy_category": "positive",
+          "annotator_1_uri": "http://schema.org/addressRegion",
+          "annotator_2_uri": "http://schema.org/addressRegion",
+          "annotation_status": "agree",
+          "category": "positive"
+        },
+        {
+          "field": "shipping_address.zip",
+          "expected_uri": "http://schema.org/postalCode",
+          "expected_type": "xsd:string",
+          "legacy_note": "Confirmed in schema_org_mappings as address.zip",
+          "legacy_category": "positive",
+          "annotator_1_uri": "http://schema.org/postalCode",
+          "annotator_2_uri": "http://schema.org/postalCode",
+          "annotation_status": "agree",
+          "category": "positive"
+        },
+        {
+          "field": "shipping_address.country",
+          "expected_uri": "http://schema.org/addressCountry",
+          "expected_type": "xsd:string",
+          "legacy_note": "Confirmed in schema_org_mappings as address.country",
+          "legacy_category": "positive",
+          "annotator_1_uri": "http://schema.org/addressCountry",
+          "annotator_2_uri": "http://schema.org/addressCountry",
+          "annotation_status": "agree",
+          "category": "positive"
+        }
       ],
       "evolution_fields": [
-        {"field": "coupon_code",       "expected_uri": null, "expected_type": null, "category": "negative",  "note": "Promotional code; no ontology equivalent"},
-        {"field": "delivery_notes",    "expected_uri": null, "expected_type": null, "category": "negative",  "note": "Free-text delivery instructions; no ontology equivalent"},
-        {"field": "estimated_delivery","expected_uri": null, "expected_type": null, "category": "evolution", "note": "Logistics date; no ontology equivalent in index"}
-      ]
+        {
+          "field": "coupon_code",
+          "expected_uri": null,
+          "expected_type": "xsd:string",
+          "legacy_note": "Promotional code; no ontology equivalent",
+          "legacy_category": "negative",
+          "legacy_expected_type": null,
+          "annotator_1_uri": "UNMAPPED",
+          "annotator_2_uri": "UNMAPPED",
+          "annotation_status": "agree",
+          "category": "negative"
+        },
+        {
+          "field": "delivery_notes",
+          "expected_uri": null,
+          "expected_type": "xsd:string",
+          "legacy_note": "Free-text delivery instructions; no ontology equivalent",
+          "legacy_category": "negative",
+          "legacy_expected_type": null,
+          "annotator_1_uri": "UNMAPPED",
+          "annotator_2_uri": "UNMAPPED",
+          "annotation_status": "agree",
+          "category": "negative"
+        },
+        {
+          "field": "estimated_delivery",
+          "expected_uri": null,
+          "expected_type": "xsd:date",
+          "legacy_note": "Logistics date; no ontology equivalent in index",
+          "legacy_category": "evolution",
+          "legacy_expected_type": null,
+          "annotator_1_uri": "UNMAPPED",
+          "annotator_2_uri": "UNMAPPED",
+          "annotation_status": "agree",
+          "category": "negative"
+        }
+      ],
+      "dataset": "ecommerce"
+    },
+    "iot_telemetry": {
+      "source": "Environmental Sensor Telemetry Data",
+      "source_url": "https://www.kaggle.com/datasets/garystafford/environmental-sensor-data-132k",
+      "base_fields": [
+        {
+          "field": "ts",
+          "path_segments": [
+            "ts"
+          ],
+          "expected_type": "xsd:decimal",
+          "json_type": "number",
+          "description": "Unix measurement timestamp",
+          "semantic_group": "observation_time",
+          "expected_uri": null,
+          "annotation_status": "agree",
+          "annotator_1_uri": "UNMAPPED",
+          "annotator_2_uri": "UNMAPPED",
+          "category": "negative"
+        },
+        {
+          "field": "device",
+          "path_segments": [
+            "device"
+          ],
+          "expected_type": "xsd:string",
+          "json_type": "string",
+          "description": "Source device identifier",
+          "semantic_group": "identifier",
+          "expected_uri": "http://schema.org/identifier",
+          "annotation_status": "disagree",
+          "annotator_1_uri": "http://schema.org/identifier",
+          "annotator_2_uri": "UNMAPPED",
+          "category": "positive"
+        },
+        {
+          "field": "co",
+          "path_segments": [
+            "co"
+          ],
+          "expected_type": "xsd:decimal",
+          "json_type": "number",
+          "description": "Carbon monoxide measurement",
+          "semantic_group": "carbon_monoxide",
+          "expected_uri": null,
+          "annotation_status": "agree",
+          "annotator_1_uri": "UNMAPPED",
+          "annotator_2_uri": "UNMAPPED",
+          "category": "negative"
+        },
+        {
+          "field": "humidity",
+          "path_segments": [
+            "humidity"
+          ],
+          "expected_type": "xsd:decimal",
+          "json_type": "number",
+          "description": "Relative humidity",
+          "semantic_group": "humidity",
+          "expected_uri": null,
+          "annotation_status": "agree",
+          "annotator_1_uri": "UNMAPPED",
+          "annotator_2_uri": "UNMAPPED",
+          "category": "negative"
+        },
+        {
+          "field": "light",
+          "path_segments": [
+            "light"
+          ],
+          "expected_type": "xsd:boolean",
+          "json_type": "boolean",
+          "description": "Light detection indicator",
+          "semantic_group": "light",
+          "expected_uri": null,
+          "annotation_status": "agree",
+          "annotator_1_uri": "UNMAPPED",
+          "annotator_2_uri": "UNMAPPED",
+          "category": "negative"
+        },
+        {
+          "field": "lpg",
+          "path_segments": [
+            "lpg"
+          ],
+          "expected_type": "xsd:decimal",
+          "json_type": "number",
+          "description": "LPG measurement",
+          "semantic_group": "air_pollutant",
+          "expected_uri": null,
+          "annotation_status": "agree",
+          "annotator_1_uri": "UNMAPPED",
+          "annotator_2_uri": "UNMAPPED",
+          "category": "negative"
+        },
+        {
+          "field": "motion",
+          "path_segments": [
+            "motion"
+          ],
+          "expected_type": "xsd:boolean",
+          "json_type": "boolean",
+          "description": "Motion detection indicator",
+          "semantic_group": "motion",
+          "expected_uri": null,
+          "annotation_status": "agree",
+          "annotator_1_uri": "UNMAPPED",
+          "annotator_2_uri": "UNMAPPED",
+          "category": "negative"
+        },
+        {
+          "field": "smoke",
+          "path_segments": [
+            "smoke"
+          ],
+          "expected_type": "xsd:decimal",
+          "json_type": "number",
+          "description": "Smoke measurement",
+          "semantic_group": "air_pollutant",
+          "expected_uri": null,
+          "annotation_status": "agree",
+          "annotator_1_uri": "UNMAPPED",
+          "annotator_2_uri": "UNMAPPED",
+          "category": "negative"
+        },
+        {
+          "field": "temp",
+          "path_segments": [
+            "temp"
+          ],
+          "expected_type": "xsd:decimal",
+          "json_type": "number",
+          "description": "Air temperature",
+          "semantic_group": "temperature",
+          "expected_uri": null,
+          "annotation_status": "agree",
+          "annotator_1_uri": "UNMAPPED",
+          "annotator_2_uri": "UNMAPPED",
+          "category": "negative"
+        }
+      ],
+      "evolution_fields": [],
+      "dataset": "iot_telemetry"
+    },
+    "beijing_air_quality": {
+      "source": "Beijing Multi-Site Air Quality",
+      "source_url": "https://archive.ics.uci.edu/dataset/501/beijingmultisiteairqualitydata",
+      "base_fields": [
+        {
+          "field": "No",
+          "path_segments": [
+            "No"
+          ],
+          "expected_type": "xsd:integer",
+          "json_type": "integer",
+          "description": "Row number within source file",
+          "semantic_group": "identifier",
+          "expected_uri": "http://schema.org/identifier",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "category": "positive"
+        },
+        {
+          "field": "year",
+          "path_segments": [
+            "year"
+          ],
+          "expected_type": "xsd:integer",
+          "json_type": "integer",
+          "description": "Calendar year of observation",
+          "semantic_group": "observation_time",
+          "expected_uri": null,
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "category": "negative"
+        },
+        {
+          "field": "month",
+          "path_segments": [
+            "month"
+          ],
+          "expected_type": "xsd:integer",
+          "json_type": "integer",
+          "description": "Calendar month of observation",
+          "semantic_group": "observation_time",
+          "expected_uri": null,
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "category": "negative"
+        },
+        {
+          "field": "day",
+          "path_segments": [
+            "day"
+          ],
+          "expected_type": "xsd:integer",
+          "json_type": "integer",
+          "description": "Day of month of observation",
+          "semantic_group": "observation_time",
+          "expected_uri": null,
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "category": "negative"
+        },
+        {
+          "field": "hour",
+          "path_segments": [
+            "hour"
+          ],
+          "expected_type": "xsd:integer",
+          "json_type": "integer",
+          "description": "Hour of observation",
+          "semantic_group": "observation_time",
+          "expected_uri": null,
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "category": "negative"
+        },
+        {
+          "field": "PM2.5",
+          "path_segments": [
+            "PM2.5"
+          ],
+          "expected_type": "xsd:decimal",
+          "json_type": "number",
+          "description": "Fine particulate matter concentration, µg/m³",
+          "semantic_group": "particulate_matter",
+          "expected_uri": null,
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "category": "negative"
+        },
+        {
+          "field": "PM10",
+          "path_segments": [
+            "PM10"
+          ],
+          "expected_type": "xsd:decimal",
+          "json_type": "number",
+          "description": "Particulate matter concentration, µg/m³",
+          "semantic_group": "particulate_matter",
+          "expected_uri": null,
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "category": "negative"
+        },
+        {
+          "field": "SO2",
+          "path_segments": [
+            "SO2"
+          ],
+          "expected_type": "xsd:decimal",
+          "json_type": "number",
+          "description": "Sulfur dioxide concentration, µg/m³",
+          "semantic_group": "air_pollutant",
+          "expected_uri": null,
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "category": "negative"
+        },
+        {
+          "field": "NO2",
+          "path_segments": [
+            "NO2"
+          ],
+          "expected_type": "xsd:decimal",
+          "json_type": "number",
+          "description": "Nitrogen dioxide concentration, µg/m³",
+          "semantic_group": "air_pollutant",
+          "expected_uri": null,
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "category": "negative"
+        },
+        {
+          "field": "CO",
+          "path_segments": [
+            "CO"
+          ],
+          "expected_type": "xsd:decimal",
+          "json_type": "number",
+          "description": "Carbon monoxide concentration, µg/m³",
+          "semantic_group": "carbon_monoxide",
+          "expected_uri": null,
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "category": "negative"
+        },
+        {
+          "field": "O3",
+          "path_segments": [
+            "O3"
+          ],
+          "expected_type": "xsd:decimal",
+          "json_type": "number",
+          "description": "Ozone concentration, µg/m³",
+          "semantic_group": "air_pollutant",
+          "expected_uri": null,
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "category": "negative"
+        },
+        {
+          "field": "TEMP",
+          "path_segments": [
+            "TEMP"
+          ],
+          "expected_type": "xsd:decimal",
+          "json_type": "number",
+          "description": "Air temperature, °C",
+          "semantic_group": "temperature",
+          "expected_uri": null,
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "category": "negative"
+        },
+        {
+          "field": "PRES",
+          "path_segments": [
+            "PRES"
+          ],
+          "expected_type": "xsd:decimal",
+          "json_type": "number",
+          "description": "Atmospheric pressure, hPa",
+          "semantic_group": "pressure",
+          "expected_uri": null,
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "category": "negative"
+        },
+        {
+          "field": "DEWP",
+          "path_segments": [
+            "DEWP"
+          ],
+          "expected_type": "xsd:decimal",
+          "json_type": "number",
+          "description": "Dew point temperature, °C",
+          "semantic_group": "temperature",
+          "expected_uri": null,
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "category": "negative"
+        },
+        {
+          "field": "RAIN",
+          "path_segments": [
+            "RAIN"
+          ],
+          "expected_type": "xsd:decimal",
+          "json_type": "number",
+          "description": "Precipitation, mm",
+          "semantic_group": "precipitation",
+          "expected_uri": null,
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "category": "negative"
+        },
+        {
+          "field": "wd",
+          "path_segments": [
+            "wd"
+          ],
+          "expected_type": "xsd:string",
+          "json_type": "string",
+          "description": "Wind direction",
+          "semantic_group": "wind",
+          "expected_uri": null,
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "category": "negative"
+        },
+        {
+          "field": "WSPM",
+          "path_segments": [
+            "WSPM"
+          ],
+          "expected_type": "xsd:decimal",
+          "json_type": "number",
+          "description": "Wind speed, m/s",
+          "semantic_group": "wind",
+          "expected_uri": null,
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "category": "negative"
+        },
+        {
+          "field": "station",
+          "path_segments": [
+            "station"
+          ],
+          "expected_type": "xsd:string",
+          "json_type": "string",
+          "description": "Name of air-quality monitoring station",
+          "semantic_group": "name",
+          "expected_uri": "http://schema.org/name",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "category": "positive"
+        }
+      ],
+      "evolution_fields": [],
+      "dataset": "iot_telemetry"
+    },
+    "opensensemap_stations": {
+      "source": "openSenseMap station metadata",
+      "source_url": "https://docs.opensensemap.org/",
+      "base_fields": [
+        {
+          "field": "_id",
+          "path_segments": [
+            "_id"
+          ],
+          "expected_type": "xsd:string",
+          "json_type": "string",
+          "description": "Station identifier",
+          "semantic_group": "identifier",
+          "expected_uri": "http://schema.org/identifier",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "category": "positive"
+        },
+        {
+          "field": "name",
+          "path_segments": [
+            "name"
+          ],
+          "expected_type": "xsd:string",
+          "json_type": "string",
+          "description": "Station name",
+          "semantic_group": "name",
+          "expected_uri": "http://schema.org/name",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "category": "positive"
+        },
+        {
+          "field": "description",
+          "path_segments": [
+            "description"
+          ],
+          "expected_type": "xsd:string",
+          "json_type": "string",
+          "description": "Station description",
+          "semantic_group": "description",
+          "expected_uri": "http://schema.org/description",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "category": "positive"
+        },
+        {
+          "field": "model",
+          "path_segments": [
+            "model"
+          ],
+          "expected_type": "xsd:string",
+          "json_type": "string",
+          "description": "Station hardware model",
+          "semantic_group": "hardware_model",
+          "expected_uri": "http://schema.org/model",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "category": "positive"
+        },
+        {
+          "field": "exposure",
+          "path_segments": [
+            "exposure"
+          ],
+          "expected_type": "xsd:string",
+          "json_type": "string",
+          "description": "Station exposure classification",
+          "semantic_group": "exposure",
+          "expected_uri": null,
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "category": "negative"
+        },
+        {
+          "field": "grouptag",
+          "path_segments": [
+            "grouptag"
+          ],
+          "expected_type": null,
+          "json_type": "array",
+          "description": "Station group tags",
+          "semantic_group": "tags",
+          "expected_uri": "http://schema.org/keywords",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "category": "positive"
+        },
+        {
+          "field": "weblink",
+          "path_segments": [
+            "weblink"
+          ],
+          "expected_type": "xsd:anyURI",
+          "json_type": "string",
+          "description": "Station web link",
+          "semantic_group": "url",
+          "expected_uri": "http://schema.org/url",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "category": "positive"
+        },
+        {
+          "field": "image",
+          "path_segments": [
+            "image"
+          ],
+          "expected_type": "xsd:string",
+          "json_type": "string",
+          "description": "Station image reference",
+          "semantic_group": "image",
+          "expected_uri": null,
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "category": "negative"
+        },
+        {
+          "field": "createdAt",
+          "path_segments": [
+            "createdAt"
+          ],
+          "expected_type": "xsd:dateTime",
+          "json_type": "string",
+          "description": "Station registration/record creation date",
+          "semantic_group": "creation_time",
+          "expected_uri": "http://schema.org/dateCreated",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "category": "positive"
+        },
+        {
+          "field": "updatedAt",
+          "path_segments": [
+            "updatedAt"
+          ],
+          "expected_type": "xsd:dateTime",
+          "json_type": "string",
+          "description": "Station metadata update date",
+          "semantic_group": "modification_time",
+          "expected_uri": "http://schema.org/dateModified",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "category": "positive"
+        },
+        {
+          "field": "lastMeasurementAt",
+          "path_segments": [
+            "lastMeasurementAt"
+          ],
+          "expected_type": "xsd:dateTime",
+          "json_type": "string",
+          "description": "Latest measurement timestamp among sensors",
+          "semantic_group": "observation_time",
+          "expected_uri": null,
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "category": "negative"
+        },
+        {
+          "field": "currentLocation.coordinates",
+          "path_segments": [
+            "currentLocation",
+            "coordinates"
+          ],
+          "expected_type": null,
+          "json_type": "array",
+          "description": "GeoJSON coordinate tuple in longitude, latitude order",
+          "semantic_group": "location",
+          "expected_uri": null,
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "category": "negative"
+        },
+        {
+          "field": "currentLocation.type",
+          "path_segments": [
+            "currentLocation",
+            "type"
+          ],
+          "expected_type": "xsd:string",
+          "json_type": "string",
+          "description": "GeoJSON geometry type",
+          "semantic_group": "location",
+          "expected_uri": null,
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "category": "negative"
+        },
+        {
+          "field": "currentLocation.timestamp",
+          "path_segments": [
+            "currentLocation",
+            "timestamp"
+          ],
+          "expected_type": "xsd:dateTime",
+          "json_type": "string",
+          "description": "Timestamp of location record",
+          "semantic_group": "observation_time",
+          "expected_uri": null,
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "category": "negative"
+        },
+        {
+          "field": "sensors[]._id",
+          "path_segments": [
+            "sensors",
+            "[]",
+            "_id"
+          ],
+          "expected_type": "xsd:string",
+          "json_type": "string",
+          "description": "Sensor identifier",
+          "semantic_group": "identifier",
+          "expected_uri": "http://schema.org/identifier",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "category": "positive"
+        },
+        {
+          "field": "sensors[].title",
+          "path_segments": [
+            "sensors",
+            "[]",
+            "title"
+          ],
+          "expected_type": "xsd:string",
+          "json_type": "string",
+          "description": "Sensor/measurement display title",
+          "semantic_group": "name",
+          "expected_uri": "http://schema.org/name",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "category": "positive"
+        },
+        {
+          "field": "sensors[].sensorType",
+          "path_segments": [
+            "sensors",
+            "[]",
+            "sensorType"
+          ],
+          "expected_type": "xsd:string",
+          "json_type": "string",
+          "description": "Sensor hardware type/model",
+          "semantic_group": "hardware_model",
+          "expected_uri": "http://schema.org/model",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "category": "positive"
+        },
+        {
+          "field": "sensors[].unit",
+          "path_segments": [
+            "sensors",
+            "[]",
+            "unit"
+          ],
+          "expected_type": "xsd:string",
+          "json_type": "string",
+          "description": "Textual measurement unit",
+          "semantic_group": "unit",
+          "expected_uri": "http://schema.org/unitText",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "category": "positive"
+        },
+        {
+          "field": "sensors[].icon",
+          "path_segments": [
+            "sensors",
+            "[]",
+            "icon"
+          ],
+          "expected_type": "xsd:string",
+          "json_type": "string",
+          "description": "UI icon identifier",
+          "semantic_group": "image",
+          "expected_uri": null,
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "category": "negative"
+        },
+        {
+          "field": "sensors[].lastMeasurement.value",
+          "path_segments": [
+            "sensors",
+            "[]",
+            "lastMeasurement",
+            "value"
+          ],
+          "expected_type": "xsd:string",
+          "json_type": "string",
+          "description": "Latest measurement value as returned by API",
+          "semantic_group": "measurement_value",
+          "expected_uri": "http://schema.org/value",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "category": "positive"
+        },
+        {
+          "field": "sensors[].lastMeasurement.createdAt",
+          "path_segments": [
+            "sensors",
+            "[]",
+            "lastMeasurement",
+            "createdAt"
+          ],
+          "expected_type": "xsd:dateTime",
+          "json_type": "string",
+          "description": "Latest sensor measurement timestamp",
+          "semantic_group": "observation_time",
+          "expected_uri": "http://schema.org/observationDate",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "category": "positive"
+        }
+      ],
+      "evolution_fields": [],
+      "dataset": "iot_telemetry"
+    },
+    "scientific_publications": {
+      "source": "arXiv Dataset (Cornell University)",
+      "source_url": "https://www.kaggle.com/datasets/Cornell-University/arxiv",
+      "schema_reference_urls": [
+        "https://huggingface.co/datasets/librarian-bots/arxiv-metadata-snapshot",
+        "https://huggingface.co/datasets/jackkuo/arXiv-metadata-oai-snapshot/viewer"
+      ],
+      "base_fields": [
+        {
+          "field": "id",
+          "path_segments": [
+            "id"
+          ],
+          "expected_type": "xsd:string",
+          "json_type": "string",
+          "description": "arXiv record identifier",
+          "semantic_group": "work_identifier",
+          "expected_uri": "http://schema.org/identifier",
+          "mapping_rationale": "Identifier of the work.",
+          "annotator_1_uri": "http://schema.org/identifier",
+          "annotator_2_uri": "http://schema.org/identifier",
+          "final_reference_uri": "http://schema.org/identifier",
+          "final_reference_status": "annotators_agree",
+          "source_presence": "original_annotation_inventory",
+          "reference_uri": "http://schema.org/identifier",
+          "category": "positive"
+        },
+        {
+          "field": "submitter",
+          "path_segments": [
+            "submitter"
+          ],
+          "expected_type": "xsd:string",
+          "json_type": "string",
+          "description": "Person recorded as submitting the manuscript",
+          "semantic_group": "submission_contributor",
+          "expected_uri": null,
+          "mapping_rationale": "Submission responsibility is distinct from authorship.",
+          "annotator_1_uri": "UNMAPPED",
+          "annotator_2_uri": "UNMAPPED",
+          "final_reference_uri": "UNMAPPED",
+          "final_reference_status": "annotators_agree",
+          "source_presence": "original_annotation_inventory",
+          "reference_uri": "UNMAPPED",
+          "category": "negative"
+        },
+        {
+          "field": "authors",
+          "path_segments": [
+            "authors"
+          ],
+          "expected_type": "xsd:string",
+          "json_type": "string",
+          "description": "Author names as supplied",
+          "semantic_group": "work_authorship",
+          "expected_uri": "http://schema.org/author",
+          "mapping_rationale": "Author names identify contributors to the work.",
+          "annotator_1_uri": "http://schema.org/author",
+          "annotator_2_uri": "http://schema.org/author",
+          "final_reference_uri": "http://schema.org/author",
+          "final_reference_status": "annotators_agree",
+          "source_presence": "original_annotation_inventory",
+          "reference_uri": "http://schema.org/author",
+          "category": "positive"
+        },
+        {
+          "field": "title",
+          "path_segments": [
+            "title"
+          ],
+          "expected_type": "xsd:string",
+          "json_type": "string",
+          "description": "Title of the manuscript",
+          "semantic_group": "work_title",
+          "expected_uri": "http://schema.org/name",
+          "mapping_rationale": "Name of the work.",
+          "annotator_1_uri": "http://schema.org/name",
+          "annotator_2_uri": "http://schema.org/name",
+          "final_reference_uri": "http://schema.org/name",
+          "final_reference_status": "annotators_agree",
+          "source_presence": "original_annotation_inventory",
+          "reference_uri": "http://schema.org/name",
+          "category": "positive"
+        },
+        {
+          "field": "comments",
+          "path_segments": [
+            "comments"
+          ],
+          "expected_type": "xsd:string",
+          "json_type": "string",
+          "description": "Free-text submission notes",
+          "semantic_group": "submission_notes",
+          "expected_uri": null,
+          "mapping_rationale": "No exact property established for source-specific submission notes.",
+          "annotator_1_uri": "UNMAPPED",
+          "annotator_2_uri": "UNMAPPED",
+          "final_reference_uri": "UNMAPPED",
+          "final_reference_status": "annotators_agree",
+          "source_presence": "original_annotation_inventory",
+          "reference_uri": "UNMAPPED",
+          "category": "negative"
+        },
+        {
+          "field": "journal-ref",
+          "path_segments": [
+            "journal-ref"
+          ],
+          "expected_type": "xsd:string",
+          "json_type": "string",
+          "description": "Free-text journal citation for the work",
+          "semantic_group": "bibliographic_reference",
+          "expected_uri": null,
+          "mapping_rationale": "A formatted citation is not itself a structured journal or volume.",
+          "annotator_1_uri": "UNMAPPED",
+          "annotator_2_uri": "UNMAPPED",
+          "final_reference_uri": "UNMAPPED",
+          "final_reference_status": "annotators_agree",
+          "source_presence": "original_annotation_inventory",
+          "reference_uri": "UNMAPPED",
+          "category": "negative"
+        },
+        {
+          "field": "doi",
+          "path_segments": [
+            "doi"
+          ],
+          "expected_type": "xsd:string",
+          "json_type": "string",
+          "description": "Digital object identifier",
+          "semantic_group": "work_identifier",
+          "expected_uri": "http://schema.org/identifier",
+          "mapping_rationale": "Identifier of the work.",
+          "annotator_1_uri": "http://schema.org/identifier",
+          "annotator_2_uri": "http://schema.org/identifier",
+          "final_reference_uri": "http://schema.org/identifier",
+          "final_reference_status": "annotators_agree",
+          "source_presence": "original_annotation_inventory",
+          "reference_uri": "http://schema.org/identifier",
+          "category": "positive"
+        },
+        {
+          "field": "abstract",
+          "path_segments": [
+            "abstract"
+          ],
+          "expected_type": "xsd:string",
+          "json_type": "string",
+          "description": "Abstract of the work",
+          "semantic_group": "work_abstract",
+          "expected_uri": "http://schema.org/abstract",
+          "mapping_rationale": "Abstract text.",
+          "annotator_1_uri": "http://schema.org/abstract",
+          "annotator_2_uri": "http://schema.org/abstract",
+          "final_reference_uri": "http://schema.org/abstract",
+          "final_reference_status": "annotators_agree",
+          "source_presence": "original_annotation_inventory",
+          "reference_uri": "http://schema.org/abstract",
+          "category": "positive"
+        },
+        {
+          "field": "categories",
+          "path_segments": [
+            "categories"
+          ],
+          "expected_type": "xsd:string",
+          "json_type": "string",
+          "description": "Space-separated arXiv subject codes",
+          "semantic_group": "work_subject",
+          "expected_uri": "http://schema.org/keywords",
+          "mapping_rationale": "Original candidate preserved; category codes need review.",
+          "annotator_1_uri": "http://schema.org/keywords",
+          "annotator_2_uri": "http://schema.org/keywords",
+          "final_reference_uri": "http://schema.org/keywords",
+          "final_reference_status": "annotators_agree",
+          "source_presence": "original_annotation_inventory",
+          "reference_uri": "http://schema.org/keywords",
+          "category": "positive"
+        },
+        {
+          "field": "versions",
+          "path_segments": [
+            "versions"
+          ],
+          "expected_type": null,
+          "json_type": "array",
+          "description": "List of version records",
+          "semantic_group": "work_version",
+          "expected_uri": "http://schema.org/version",
+          "mapping_rationale": "Original disagreement preserved; an array of version objects is not necessarily a scalar version label.",
+          "annotator_1_uri": "http://schema.org/version",
+          "annotator_2_uri": "UNMAPPED",
+          "final_reference_uri": null,
+          "final_reference_status": "pending_adjudication",
+          "source_presence": "original_annotation_inventory",
+          "reference_uri": "http://schema.org/version",
+          "category": "positive",
+          "source_expected_type": "xsd:list"
+        },
+        {
+          "field": "report-no",
+          "path_segments": [
+            "report-no"
+          ],
+          "expected_type": "xsd:string",
+          "json_type": "string",
+          "description": "Report identifier assigned to the manuscript",
+          "semantic_group": "work_identifier",
+          "expected_uri": "http://schema.org/identifier",
+          "mapping_rationale": "Report number is an identifier.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "http://schema.org/identifier",
+          "category": "positive"
+        },
+        {
+          "field": "license",
+          "path_segments": [
+            "license"
+          ],
+          "expected_type": "xsd:anyURI",
+          "json_type": "string",
+          "description": "License URI for the manuscript",
+          "semantic_group": "work_license",
+          "expected_uri": "http://schema.org/license",
+          "mapping_rationale": "License associated with the work.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "http://schema.org/license",
+          "category": "positive"
+        },
+        {
+          "field": "update_date",
+          "path_segments": [
+            "update_date"
+          ],
+          "expected_type": "xsd:date",
+          "json_type": "string",
+          "description": "Date of metadata update in arXiv",
+          "semantic_group": "metadata_update_time",
+          "expected_uri": null,
+          "mapping_rationale": "Record maintenance is not necessarily modification of the scholarly work.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "UNMAPPED",
+          "category": "negative"
+        },
+        {
+          "field": "authors_parsed",
+          "path_segments": [
+            "authors_parsed"
+          ],
+          "expected_type": null,
+          "json_type": "array",
+          "description": "Author names encoded as positional arrays",
+          "semantic_group": "work_authorship",
+          "expected_uri": null,
+          "mapping_rationale": "Positional arrays require transformation to structured Person objects; no direct exact property proposed.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "UNMAPPED",
+          "category": "negative"
+        },
+        {
+          "field": "versions[].version",
+          "path_segments": [
+            "versions[]",
+            "version"
+          ],
+          "expected_type": "xsd:string",
+          "json_type": "string",
+          "description": "Version label within a version record",
+          "semantic_group": "work_version",
+          "expected_uri": "http://schema.org/version",
+          "mapping_rationale": "Version identifier, conditional on the version record subject.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "http://schema.org/version",
+          "category": "positive"
+        },
+        {
+          "field": "versions[].created",
+          "path_segments": [
+            "versions[]",
+            "created"
+          ],
+          "expected_type": "xsd:dateTime",
+          "json_type": "string",
+          "description": "Timestamp recorded for a manuscript version",
+          "semantic_group": "work_version",
+          "expected_uri": "http://schema.org/dateCreated",
+          "mapping_rationale": "Creation timestamp of the version; verify subject and date conversion.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "http://schema.org/dateCreated",
+          "category": "positive"
+        }
+      ],
+      "evolution_fields": [],
+      "dataset": "scientific_publications"
+    },
+    "openalex_works": {
+      "source": "OpenAlex Works (selected documented paths)",
+      "source_url": "https://help.openalex.org/data/works/",
+      "schema_reference_urls": [
+        "https://help.openalex.org/data/works/attributes/",
+        "https://help.openalex.org/data/authorships/",
+        "https://help.openalex.org/data/locations/",
+        "https://help.openalex.org/data/common-attributes/",
+        "https://help.openalex.org/data/works/citations/"
+      ],
+      "base_fields": [
+        {
+          "field": "id",
+          "path_segments": [
+            "id"
+          ],
+          "expected_type": "xsd:anyURI",
+          "json_type": "string",
+          "description": "OpenAlex work identifier",
+          "semantic_group": "work_identifier",
+          "expected_uri": "http://schema.org/identifier",
+          "mapping_rationale": "Identifier of a work.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "http://schema.org/identifier",
+          "category": "positive"
+        },
+        {
+          "field": "doi",
+          "path_segments": [
+            "doi"
+          ],
+          "expected_type": "xsd:anyURI",
+          "json_type": "string",
+          "description": "DOI expressed as a URL",
+          "semantic_group": "work_identifier",
+          "expected_uri": "http://schema.org/identifier",
+          "mapping_rationale": "Identifier of a work.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "http://schema.org/identifier",
+          "category": "positive"
+        },
+        {
+          "field": "title",
+          "path_segments": [
+            "title"
+          ],
+          "expected_type": "xsd:string",
+          "json_type": "string",
+          "description": "Title of the work",
+          "semantic_group": "work_title",
+          "expected_uri": "http://schema.org/name",
+          "mapping_rationale": "Same work title concept as arXiv.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "http://schema.org/name",
+          "category": "positive"
+        },
+        {
+          "field": "publication_year",
+          "path_segments": [
+            "publication_year"
+          ],
+          "expected_type": "xsd:integer",
+          "json_type": "integer",
+          "description": "Year of publication",
+          "semantic_group": "publication_date",
+          "expected_uri": null,
+          "mapping_rationale": "A year alone is not a full datePublished value; no transformation assumed.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "UNMAPPED",
+          "category": "negative"
+        },
+        {
+          "field": "publication_date",
+          "path_segments": [
+            "publication_date"
+          ],
+          "expected_type": "xsd:date",
+          "json_type": "string",
+          "description": "Date the work was first published",
+          "semantic_group": "publication_date",
+          "expected_uri": "http://schema.org/datePublished",
+          "mapping_rationale": "Publication date of the work.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "http://schema.org/datePublished",
+          "category": "positive"
+        },
+        {
+          "field": "type",
+          "path_segments": [
+            "type"
+          ],
+          "expected_type": "xsd:string",
+          "json_type": "string",
+          "description": "OpenAlex work-type code",
+          "semantic_group": "work_type",
+          "expected_uri": null,
+          "mapping_rationale": "Source classification codes require a controlled class mapping, not a property equivalence.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "UNMAPPED",
+          "category": "negative"
+        },
+        {
+          "field": "language",
+          "path_segments": [
+            "language"
+          ],
+          "expected_type": "xsd:string",
+          "json_type": "string",
+          "description": "Language code of work metadata",
+          "semantic_group": "work_language",
+          "expected_uri": "http://schema.org/inLanguage",
+          "mapping_rationale": "Candidate language property; validate metadata versus content distinction.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "http://schema.org/inLanguage",
+          "category": "positive"
+        },
+        {
+          "field": "cited_by_count",
+          "path_segments": [
+            "cited_by_count"
+          ],
+          "expected_type": "xsd:integer",
+          "json_type": "integer",
+          "description": "Count of works citing this work",
+          "semantic_group": "citation_count",
+          "expected_uri": null,
+          "mapping_rationale": "A count is distinct from citation links; no direct property established.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "UNMAPPED",
+          "category": "negative"
+        },
+        {
+          "field": "referenced_works_count",
+          "path_segments": [
+            "referenced_works_count"
+          ],
+          "expected_type": "xsd:integer",
+          "json_type": "integer",
+          "description": "Number of linked cited works",
+          "semantic_group": "reference_count",
+          "expected_uri": null,
+          "mapping_rationale": "A count is distinct from a reference relationship.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "UNMAPPED",
+          "category": "negative"
+        },
+        {
+          "field": "referenced_works",
+          "path_segments": [
+            "referenced_works"
+          ],
+          "expected_type": null,
+          "json_type": "array",
+          "description": "Identifiers of cited works",
+          "semantic_group": "work_citations",
+          "expected_uri": "http://schema.org/citation",
+          "mapping_rationale": "Citation links to other works; URI values need appropriate JSON-LD handling.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "http://schema.org/citation",
+          "category": "positive"
+        },
+        {
+          "field": "is_retracted",
+          "path_segments": [
+            "is_retracted"
+          ],
+          "expected_type": "xsd:boolean",
+          "json_type": "boolean",
+          "description": "Retraction indicator",
+          "semantic_group": "retraction_status",
+          "expected_uri": null,
+          "mapping_rationale": "No exact direct property established in the chosen vocabularies.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "UNMAPPED",
+          "category": "negative"
+        },
+        {
+          "field": "created_date",
+          "path_segments": [
+            "created_date"
+          ],
+          "expected_type": "xsd:dateTime",
+          "json_type": "string",
+          "description": "Creation timestamp of OpenAlex record",
+          "semantic_group": "metadata_creation_time",
+          "expected_uri": null,
+          "mapping_rationale": "Creation of the metadata record is not necessarily creation of the work.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "UNMAPPED",
+          "category": "negative"
+        },
+        {
+          "field": "updated_date",
+          "path_segments": [
+            "updated_date"
+          ],
+          "expected_type": "xsd:dateTime",
+          "json_type": "string",
+          "description": "Update timestamp of OpenAlex record",
+          "semantic_group": "metadata_update_time",
+          "expected_uri": null,
+          "mapping_rationale": "Metadata record updates differ from changes to the work.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "UNMAPPED",
+          "category": "negative"
+        },
+        {
+          "field": "authorships[].author_position",
+          "path_segments": [
+            "authorships[]",
+            "author_position"
+          ],
+          "expected_type": "xsd:string",
+          "json_type": "string",
+          "description": "Author position in the byline",
+          "semantic_group": "author_position",
+          "expected_uri": null,
+          "mapping_rationale": "First/middle/last codes are not direct numeric positions.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "UNMAPPED",
+          "category": "negative"
+        },
+        {
+          "field": "authorships[].author.id",
+          "path_segments": [
+            "authorships[]",
+            "author",
+            "id"
+          ],
+          "expected_type": "xsd:anyURI",
+          "json_type": "string",
+          "description": "OpenAlex author identifier",
+          "semantic_group": "author_identifier",
+          "expected_uri": "http://schema.org/identifier",
+          "mapping_rationale": "Identifier of author entity.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "http://schema.org/identifier",
+          "category": "positive"
+        },
+        {
+          "field": "authorships[].author.display_name",
+          "path_segments": [
+            "authorships[]",
+            "author",
+            "display_name"
+          ],
+          "expected_type": "xsd:string",
+          "json_type": "string",
+          "description": "Name of resolved author",
+          "semantic_group": "author_name",
+          "expected_uri": "http://schema.org/name",
+          "mapping_rationale": "Name of the author entity.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "http://schema.org/name",
+          "category": "positive"
+        },
+        {
+          "field": "authorships[].author.orcid",
+          "path_segments": [
+            "authorships[]",
+            "author",
+            "orcid"
+          ],
+          "expected_type": "xsd:anyURI",
+          "json_type": "string",
+          "description": "ORCID identifier URL",
+          "semantic_group": "author_identifier",
+          "expected_uri": "http://schema.org/identifier",
+          "mapping_rationale": "Persistent identifier of author.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "http://schema.org/identifier",
+          "category": "positive"
+        },
+        {
+          "field": "authorships[].is_corresponding",
+          "path_segments": [
+            "authorships[]",
+            "is_corresponding"
+          ],
+          "expected_type": "xsd:boolean",
+          "json_type": "boolean",
+          "description": "Corresponding author flag",
+          "semantic_group": "corresponding_author",
+          "expected_uri": null,
+          "mapping_rationale": "Role indicator is not a direct author property.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "UNMAPPED",
+          "category": "negative"
+        },
+        {
+          "field": "authorships[].raw_author_name",
+          "path_segments": [
+            "authorships[]",
+            "raw_author_name"
+          ],
+          "expected_type": "xsd:string",
+          "json_type": "string",
+          "description": "Name as printed on the publication",
+          "semantic_group": "author_name",
+          "expected_uri": "http://schema.org/name",
+          "mapping_rationale": "Name in source form; group with resolved name.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "http://schema.org/name",
+          "category": "positive"
+        },
+        {
+          "field": "authorships[].raw_affiliation_strings",
+          "path_segments": [
+            "authorships[]",
+            "raw_affiliation_strings"
+          ],
+          "expected_type": null,
+          "json_type": "array",
+          "description": "Unresolved affiliation text strings",
+          "semantic_group": "author_affiliation",
+          "expected_uri": null,
+          "mapping_rationale": "Raw strings are not necessarily Organization entities.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "UNMAPPED",
+          "category": "negative"
+        },
+        {
+          "field": "authorships[].institutions[].id",
+          "path_segments": [
+            "authorships[]",
+            "institutions[]",
+            "id"
+          ],
+          "expected_type": "xsd:anyURI",
+          "json_type": "string",
+          "description": "OpenAlex institution identifier",
+          "semantic_group": "institution_identifier",
+          "expected_uri": "http://schema.org/identifier",
+          "mapping_rationale": "Identifier of institution.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "http://schema.org/identifier",
+          "category": "positive"
+        },
+        {
+          "field": "authorships[].institutions[].display_name",
+          "path_segments": [
+            "authorships[]",
+            "institutions[]",
+            "display_name"
+          ],
+          "expected_type": "xsd:string",
+          "json_type": "string",
+          "description": "Name of institution",
+          "semantic_group": "institution_name",
+          "expected_uri": "http://schema.org/name",
+          "mapping_rationale": "Name of organization.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "http://schema.org/name",
+          "category": "positive"
+        },
+        {
+          "field": "authorships[].institutions[].ror",
+          "path_segments": [
+            "authorships[]",
+            "institutions[]",
+            "ror"
+          ],
+          "expected_type": "xsd:anyURI",
+          "json_type": "string",
+          "description": "Research Organization Registry identifier",
+          "semantic_group": "institution_identifier",
+          "expected_uri": "http://schema.org/identifier",
+          "mapping_rationale": "Persistent institution identifier.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "http://schema.org/identifier",
+          "category": "positive"
+        },
+        {
+          "field": "authorships[].institutions[].country_code",
+          "path_segments": [
+            "authorships[]",
+            "institutions[]",
+            "country_code"
+          ],
+          "expected_type": "xsd:string",
+          "json_type": "string",
+          "description": "Institution country code",
+          "semantic_group": "institution_country",
+          "expected_uri": null,
+          "mapping_rationale": "Direct mapping would require an address or place representation.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "UNMAPPED",
+          "category": "negative"
+        },
+        {
+          "field": "authorships[].institutions[].type",
+          "path_segments": [
+            "authorships[]",
+            "institutions[]",
+            "type"
+          ],
+          "expected_type": "xsd:string",
+          "json_type": "string",
+          "description": "OpenAlex institution classification",
+          "semantic_group": "institution_type",
+          "expected_uri": null,
+          "mapping_rationale": "Classification value needs class alignment.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "UNMAPPED",
+          "category": "negative"
+        },
+        {
+          "field": "authorships[].countries",
+          "path_segments": [
+            "authorships[]",
+            "countries"
+          ],
+          "expected_type": null,
+          "json_type": "array",
+          "description": "Country codes associated with authorship",
+          "semantic_group": "institution_country",
+          "expected_uri": null,
+          "mapping_rationale": "Countries of affiliations, not nationality of author.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "UNMAPPED",
+          "category": "negative"
+        },
+        {
+          "field": "countries_distinct_count",
+          "path_segments": [
+            "countries_distinct_count"
+          ],
+          "expected_type": "xsd:integer",
+          "json_type": "integer",
+          "description": "Number of distinct author countries",
+          "semantic_group": "country_count",
+          "expected_uri": null,
+          "mapping_rationale": "No exact direct count property established.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "UNMAPPED",
+          "category": "negative"
+        },
+        {
+          "field": "institutions_distinct_count",
+          "path_segments": [
+            "institutions_distinct_count"
+          ],
+          "expected_type": "xsd:integer",
+          "json_type": "integer",
+          "description": "Number of distinct author institutions",
+          "semantic_group": "institution_count",
+          "expected_uri": null,
+          "mapping_rationale": "No exact direct count property established.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "UNMAPPED",
+          "category": "negative"
+        },
+        {
+          "field": "primary_location.landing_page_url",
+          "path_segments": [
+            "primary_location",
+            "landing_page_url"
+          ],
+          "expected_type": "xsd:anyURI",
+          "json_type": "string",
+          "description": "URL of landing page for the primary copy",
+          "semantic_group": "publication_landing_page",
+          "expected_uri": "http://schema.org/url",
+          "mapping_rationale": "URL of copy; verify subject scope.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "http://schema.org/url",
+          "category": "positive"
+        },
+        {
+          "field": "primary_location.pdf_url",
+          "path_segments": [
+            "primary_location",
+            "pdf_url"
+          ],
+          "expected_type": "xsd:anyURI",
+          "json_type": "string",
+          "description": "URL of a PDF copy",
+          "semantic_group": "publication_pdf",
+          "expected_uri": null,
+          "mapping_rationale": "A PDF URL alone is not a MediaObject encoding.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "UNMAPPED",
+          "category": "negative"
+        },
+        {
+          "field": "primary_location.is_oa",
+          "path_segments": [
+            "primary_location",
+            "is_oa"
+          ],
+          "expected_type": "xsd:boolean",
+          "json_type": "boolean",
+          "description": "Whether the primary copy is freely accessible",
+          "semantic_group": "open_access_status",
+          "expected_uri": "http://schema.org/isAccessibleForFree",
+          "mapping_rationale": "Accessibility of the primary copy.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "http://schema.org/isAccessibleForFree",
+          "category": "positive"
+        },
+        {
+          "field": "primary_location.license",
+          "path_segments": [
+            "primary_location",
+            "license"
+          ],
+          "expected_type": "xsd:string",
+          "json_type": "string",
+          "description": "Source license code for primary copy",
+          "semantic_group": "work_license",
+          "expected_uri": null,
+          "mapping_rationale": "License code needs resolution to a license entity or URL.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "UNMAPPED",
+          "category": "negative"
+        },
+        {
+          "field": "primary_location.version",
+          "path_segments": [
+            "primary_location",
+            "version"
+          ],
+          "expected_type": "xsd:string",
+          "json_type": "string",
+          "description": "Publication-copy version category",
+          "semantic_group": "work_version",
+          "expected_uri": "http://schema.org/version",
+          "mapping_rationale": "Version label of a publication copy, with subject review.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "http://schema.org/version",
+          "category": "positive"
+        },
+        {
+          "field": "primary_location.source.id",
+          "path_segments": [
+            "primary_location",
+            "source",
+            "id"
+          ],
+          "expected_type": "xsd:anyURI",
+          "json_type": "string",
+          "description": "OpenAlex publication source identifier",
+          "semantic_group": "venue_identifier",
+          "expected_uri": "http://schema.org/identifier",
+          "mapping_rationale": "Identifier of hosting venue.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "http://schema.org/identifier",
+          "category": "positive"
+        },
+        {
+          "field": "primary_location.source.display_name",
+          "path_segments": [
+            "primary_location",
+            "source",
+            "display_name"
+          ],
+          "expected_type": "xsd:string",
+          "json_type": "string",
+          "description": "Name of hosting venue",
+          "semantic_group": "venue_name",
+          "expected_uri": "http://schema.org/name",
+          "mapping_rationale": "Name of publication source.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "http://schema.org/name",
+          "category": "positive"
+        },
+        {
+          "field": "primary_location.source.issn_l",
+          "path_segments": [
+            "primary_location",
+            "source",
+            "issn_l"
+          ],
+          "expected_type": "xsd:string",
+          "json_type": "string",
+          "description": "Linking ISSN",
+          "semantic_group": "venue_issn",
+          "expected_uri": "http://schema.org/issn",
+          "mapping_rationale": "Serial identifier; confirm handling of ISSN-L.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "http://schema.org/issn",
+          "category": "positive"
+        },
+        {
+          "field": "primary_location.source.issn",
+          "path_segments": [
+            "primary_location",
+            "source",
+            "issn"
+          ],
+          "expected_type": null,
+          "json_type": "array",
+          "description": "ISSNs of the publication source",
+          "semantic_group": "venue_issn",
+          "expected_uri": "http://schema.org/issn",
+          "mapping_rationale": "Repeated serial identifiers.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "http://schema.org/issn",
+          "category": "positive"
+        },
+        {
+          "field": "primary_location.source.type",
+          "path_segments": [
+            "primary_location",
+            "source",
+            "type"
+          ],
+          "expected_type": "xsd:string",
+          "json_type": "string",
+          "description": "Publication source category",
+          "semantic_group": "venue_type",
+          "expected_uri": null,
+          "mapping_rationale": "Venue type codes require class mapping.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "UNMAPPED",
+          "category": "negative"
+        },
+        {
+          "field": "open_access.is_oa",
+          "path_segments": [
+            "open_access",
+            "is_oa"
+          ],
+          "expected_type": "xsd:boolean",
+          "json_type": "boolean",
+          "description": "Work-level freely accessible copy indicator",
+          "semantic_group": "open_access_status",
+          "expected_uri": "http://schema.org/isAccessibleForFree",
+          "mapping_rationale": "Availability of a freely accessible copy.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "http://schema.org/isAccessibleForFree",
+          "category": "positive"
+        },
+        {
+          "field": "open_access.oa_status",
+          "path_segments": [
+            "open_access",
+            "oa_status"
+          ],
+          "expected_type": "xsd:string",
+          "json_type": "string",
+          "description": "OpenAlex access category",
+          "semantic_group": "open_access_status",
+          "expected_uri": null,
+          "mapping_rationale": "Access category is not identical to a free-access Boolean.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "UNMAPPED",
+          "category": "negative"
+        },
+        {
+          "field": "open_access.oa_url",
+          "path_segments": [
+            "open_access",
+            "oa_url"
+          ],
+          "expected_type": "xsd:anyURI",
+          "json_type": "string",
+          "description": "URL of the best accessible copy",
+          "semantic_group": "publication_landing_page",
+          "expected_uri": "http://schema.org/url",
+          "mapping_rationale": "URL for a copy; verify whether subject represents that copy.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "http://schema.org/url",
+          "category": "positive"
+        },
+        {
+          "field": "open_access.any_repository_has_fulltext",
+          "path_segments": [
+            "open_access",
+            "any_repository_has_fulltext"
+          ],
+          "expected_type": "xsd:boolean",
+          "json_type": "boolean",
+          "description": "Open full text in repository indicator",
+          "semantic_group": "repository_fulltext",
+          "expected_uri": null,
+          "mapping_rationale": "Repository-specific flag, not general accessibility.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "UNMAPPED",
+          "category": "negative"
+        },
+        {
+          "field": "biblio.volume",
+          "path_segments": [
+            "biblio",
+            "volume"
+          ],
+          "expected_type": "xsd:string",
+          "json_type": "string",
+          "description": "Printed volume designation",
+          "semantic_group": "bibliographic_volume",
+          "expected_uri": "http://schema.org/volumeNumber",
+          "mapping_rationale": "Volume designation, subject to correct publication structure.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "http://schema.org/volumeNumber",
+          "category": "positive"
+        },
+        {
+          "field": "biblio.issue",
+          "path_segments": [
+            "biblio",
+            "issue"
+          ],
+          "expected_type": "xsd:string",
+          "json_type": "string",
+          "description": "Printed issue designation",
+          "semantic_group": "bibliographic_issue",
+          "expected_uri": "http://schema.org/issueNumber",
+          "mapping_rationale": "Issue designation, subject to correct publication structure.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "http://schema.org/issueNumber",
+          "category": "positive"
+        },
+        {
+          "field": "biblio.first_page",
+          "path_segments": [
+            "biblio",
+            "first_page"
+          ],
+          "expected_type": "xsd:string",
+          "json_type": "string",
+          "description": "First page or article number",
+          "semantic_group": "bibliographic_pages",
+          "expected_uri": "http://schema.org/pageStart",
+          "mapping_rationale": "Candidate only when source value is a page, not an article number.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "http://schema.org/pageStart",
+          "category": "positive"
+        },
+        {
+          "field": "biblio.last_page",
+          "path_segments": [
+            "biblio",
+            "last_page"
+          ],
+          "expected_type": "xsd:string",
+          "json_type": "string",
+          "description": "Last page",
+          "semantic_group": "bibliographic_pages",
+          "expected_uri": "http://schema.org/pageEnd",
+          "mapping_rationale": "End page when available.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "http://schema.org/pageEnd",
+          "category": "positive"
+        },
+        {
+          "field": "primary_topic.id",
+          "path_segments": [
+            "primary_topic",
+            "id"
+          ],
+          "expected_type": "xsd:anyURI",
+          "json_type": "string",
+          "description": "OpenAlex primary topic identifier",
+          "semantic_group": "work_subject",
+          "expected_uri": "http://schema.org/identifier",
+          "mapping_rationale": "Identifier of topic entity, not of work.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "http://schema.org/identifier",
+          "category": "positive"
+        },
+        {
+          "field": "primary_topic.display_name",
+          "path_segments": [
+            "primary_topic",
+            "display_name"
+          ],
+          "expected_type": "xsd:string",
+          "json_type": "string",
+          "description": "Name of the primary topic",
+          "semantic_group": "work_subject",
+          "expected_uri": "http://schema.org/name",
+          "mapping_rationale": "Name of topic entity; group with subject codes.",
+          "annotator_1_uri": null,
+          "annotator_2_uri": null,
+          "final_reference_uri": null,
+          "reference_uri": "http://schema.org/name",
+          "category": "positive"
+        }
+      ],
+      "evolution_fields": [],
+      "dataset": "scientific_publications"
     }
   },
-
   "negative_test_cases": {
-    "description": "Exact fields from GroundTruthGenerator.generate_test_cases() negative_cases list. SBERT must NOT map these — any mapping above 0.75 is a false positive.",
+    "description": "Legacy auxiliary negative test cases;",
     "entries": [
-      {"field": "xyz_random_field",   "expected_uri": null, "expected_type": null, "category": "negative", "note": "Random nonsense token"},
-      {"field": "internal_system_id", "expected_uri": null, "expected_type": null, "category": "negative", "note": "Internal system identifier"},
-      {"field": "temp_data",          "expected_uri": null, "expected_type": null, "category": "negative", "note": "Temporary data marker"},
-      {"field": "cache_key",          "expected_uri": null, "expected_type": null, "category": "negative", "note": "Caching infrastructure key"},
-      {"field": "session_token",      "expected_uri": null, "expected_type": null, "category": "negative", "note": "Authentication session token"},
-      {"field": "debug_info",         "expected_uri": null, "expected_type": null, "category": "negative", "note": "Debug-only payload"}
+      {
+        "field": "xyz_random_field",
+        "expected_uri": null,
+        "expected_type": null,
+        "category": "negative",
+        "note": "Random nonsense token"
+      },
+      {
+        "field": "internal_system_id",
+        "expected_uri": null,
+        "expected_type": null,
+        "category": "negative",
+        "note": "Internal system identifier"
+      },
+      {
+        "field": "temp_data",
+        "expected_uri": null,
+        "expected_type": null,
+        "category": "negative",
+        "note": "Temporary data marker"
+      },
+      {
+        "field": "cache_key",
+        "expected_uri": null,
+        "expected_type": null,
+        "category": "negative",
+        "note": "Caching infrastructure key"
+      },
+      {
+        "field": "session_token",
+        "expected_uri": null,
+        "expected_type": null,
+        "category": "negative",
+        "note": "Authentication session token"
+      },
+      {
+        "field": "debug_info",
+        "expected_uri": null,
+        "expected_type": null,
+        "category": "negative",
+        "note": "Debug-only payload"
+      }
     ]
   },
-
   "field_variations": {
-    "description": "Alternate field name forms from GroundTruthGenerator.field_variations. Tests preprocess_attribute() normalisation — each variant must resolve to the same URI as its canonical form.",
+    "description": "Legacy auxiliary naming variants; excluded from the 164-path primary inventory.",
     "entries": [
-      {"variant": "firstName",    "canonical": "first_name", "expected_uri": "http://xmlns.com/foaf/0.1/firstName", "expected_type": "xsd:string"},
-      {"variant": "givenName",    "canonical": "first_name", "expected_uri": "http://xmlns.com/foaf/0.1/firstName", "expected_type": "xsd:string"},
-      {"variant": "lastName",     "canonical": "last_name",  "expected_uri": "http://xmlns.com/foaf/0.1/lastName",  "expected_type": "xsd:string"},
-      {"variant": "familyName",   "canonical": "last_name",  "expected_uri": "http://xmlns.com/foaf/0.1/lastName",  "expected_type": "xsd:string"},
-      {"variant": "emailAddress", "canonical": "email",      "expected_uri": "http://schema.org/email",             "expected_type": "xsd:string"},
-      {"variant": "phoneNumber",  "canonical": "phone",      "expected_uri": "http://xmlns.com/foaf/0.1/phone",     "expected_type": "xsd:string"},
-      {"variant": "productID",    "canonical": "product_id", "expected_uri": "http://schema.org/productID",         "expected_type": "xsd:string"},
-      {"variant": "orderID",      "canonical": "order_id",   "expected_uri": "http://schema.org/orderNumber",       "expected_type": "xsd:string"},
-      {"variant": "orderNumber",  "canonical": "order_id",   "expected_uri": "http://schema.org/orderNumber",       "expected_type": "xsd:string"}
+      {
+        "variant": "firstName",
+        "canonical": "first_name",
+        "expected_uri": "http://xmlns.com/foaf/0.1/firstName",
+        "expected_type": "xsd:string"
+      },
+      {
+        "variant": "givenName",
+        "canonical": "first_name",
+        "expected_uri": "http://xmlns.com/foaf/0.1/firstName",
+        "expected_type": "xsd:string"
+      },
+      {
+        "variant": "lastName",
+        "canonical": "last_name",
+        "expected_uri": "http://xmlns.com/foaf/0.1/lastName",
+        "expected_type": "xsd:string"
+      },
+      {
+        "variant": "familyName",
+        "canonical": "last_name",
+        "expected_uri": "http://xmlns.com/foaf/0.1/lastName",
+        "expected_type": "xsd:string"
+      },
+      {
+        "variant": "emailAddress",
+        "canonical": "email",
+        "expected_uri": "http://schema.org/email",
+        "expected_type": "xsd:string"
+      },
+      {
+        "variant": "phoneNumber",
+        "canonical": "phone",
+        "expected_uri": "http://xmlns.com/foaf/0.1/phone",
+        "expected_type": "xsd:string"
+      },
+      {
+        "variant": "productID",
+        "canonical": "product_id",
+        "expected_uri": "http://schema.org/productID",
+        "expected_type": "xsd:string"
+      },
+      {
+        "variant": "orderID",
+        "canonical": "order_id",
+        "expected_uri": "http://schema.org/orderNumber",
+        "expected_type": "xsd:string"
+      },
+      {
+        "variant": "orderNumber",
+        "canonical": "order_id",
+        "expected_uri": "http://schema.org/orderNumber",
+        "expected_type": "xsd:string"
+      }
     ]
   }
-
 }
